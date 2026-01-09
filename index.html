@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Japan 2026: Tactical Command</title>
+    <meta name="theme-color" content="#4f46e5" />
+    <link rel="manifest" href="manifest.json" />
+    <link
+      rel="apple-touch-icon"
+      href="https://cdn-icons-png.flaticon.com/512/201/201623.png"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"
+    ></script>
+
+    <style>
+      /* --- OPTIMIZED CSS VARIABLES --- */
+      :root {
+        --primary: #4f46e5;
+        --primary-dark: #4338ca;
+        --primary-light: #e0e7ff;
+        --accent: #f59e0b;
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+        --safe-bottom: env(safe-area-inset-bottom);
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        margin: 0;
+        font-family: "Roboto", sans-serif;
+        background: var(--bg);
+        color: var(--text-main);
+        padding-bottom: calc(80px + var(--safe-bottom));
+      }
+
+      /* Utilities */
+      .flex {
+        display: flex;
+      }
+      .flex-col {
+        flex-direction: column;
+      }
+      .justify-between {
+        justify-content: space-between;
+      }
+      .items-center {
+        align-items: center;
+      }
+      .gap-2 {
+        gap: 0.5rem;
+      }
+      .gap-4 {
+        gap: 1rem;
+      }
+      .p-4 {
+        padding: 1rem;
+      }
+      .text-sm {
+        font-size: 0.875rem;
+      }
+      .text-xs {
+        font-size: 0.75rem;
+      }
+      .font-bold {
+        font-weight: 700;
+      }
+      .text-primary {
+        color: var(--primary);
+      }
+      .bg-white {
+        background: var(--surface);
+      }
+      .shadow {
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+      .rounded {
+        border-radius: 0.75rem;
+      }
+      .hidden {
+        display: none;
+      }
+
+      /* Navigation */
+      .top-nav {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        width: 100%;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        padding-bottom: var(--safe-bottom);
+        z-index: 100;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+      }
+      .nav-item {
+        padding: 10px 0;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 10px;
+        border: none;
+        background: none;
+        transition: color 0.2s;
+      }
+      .nav-item i {
+        font-size: 1.25rem;
+        margin-bottom: 4px;
+        display: block;
+      }
+      .nav-item.active {
+        color: var(--primary);
+        font-weight: bold;
+      }
+
+      /* Timeline */
+      .timeline {
+        position: relative;
+        padding-left: 16px;
+      }
+      .timeline::before {
+        content: "";
+        position: absolute;
+        left: 23px;
+        top: 10px;
+        bottom: 0;
+        width: 2px;
+        background: var(--border);
+        z-index: 0;
+      }
+      .event-row {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 24px;
+        position: relative;
+        z-index: 1;
+      }
+      .time-col {
+        width: 45px;
+        text-align: right;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--primary);
+        flex-shrink: 0;
+        padding-top: 4px;
+      }
+      .dot-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 16px;
+      }
+      .dot {
+        width: 12px;
+        height: 12px;
+        background: white;
+        border: 3px solid var(--text-muted);
+        border-radius: 50%;
+      }
+      .dot.transit {
+        border-color: var(--primary);
+      }
+      .dot.food {
+        border-color: var(--accent);
+      }
+
+      /* Card Styles */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px;
+        flex-grow: 1;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        transition: all 0.2s;
+      }
+      .card.completed {
+        opacity: 0.6;
+        background: #f1f5f9;
+        text-decoration: line-through;
+        border-left: 4px solid #10b981;
+      }
+      .mission-check {
+        float: right;
+        transform: scale(1.3);
+        accent-color: #10b981;
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: bold;
+        margin-right: 4px;
+        background: #f1f5f9;
+        color: var(--text-muted);
+      }
+      .badge.cost {
+        background: #ecfccb;
+        color: #3f6212;
+      }
+
+      /* Day Selector */
+      .day-scroller {
+        overflow-x: auto;
+        white-space: nowrap;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+        padding: 0.5rem 1rem;
+        background: var(--bg);
+        position: sticky;
+        top: 60px;
+        z-index: 40;
+      }
+      .day-scroller::-webkit-scrollbar {
+        display: none;
+      }
+      .day-btn {
+        display: inline-block;
+        padding: 8px 16px;
+        margin-right: 8px;
+        border-radius: 8px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        text-align: center;
+        min-width: 70px;
+      }
+      .day-btn.active {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary-dark);
+        box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.3);
+      }
+
+      /* Map & Specifics */
+      #map {
+        height: 300px;
+        width: 100%;
+        border-radius: 12px;
+        background: #ddd;
+      }
+      .budget-bar {
+        height: 12px;
+        background: #e0e7ff;
+        border-radius: 6px;
+        overflow: hidden;
+        margin: 10px 0;
+      }
+      .budget-fill {
+        height: 100%;
+        background: var(--primary);
+        transition: width 0.5s ease;
+      }
+
+      /* Animations */
+      [x-cloak] {
+        display: none !important;
+      }
+      .fade-enter {
+        animation: fadeIn 0.3s ease-out;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(5px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body x-data="missionControl()" x-init="initApp()">
+    <nav class="top-nav p-4 flex justify-between items-center">
+      <div class="flex items-center gap-2">
+        <span class="text-xl font-black"
+          >🇯🇵 TOKYO<span class="text-primary">'26</span></span
+        >
+      </div>
+      <div class="text-right">
+        <div class="text-[10px] text-muted font-bold uppercase">Mission</div>
+        <div class="text-xl font-black text-primary" x-text="progress + '%'">
+          0%
+        </div>
+      </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto">
+      <div x-show="view === 'plan'" class="fade-enter">
+        <div class="day-scroller">
+          <template x-for="(d, index) in data" :key="index">
+            <button
+              @click="currentDay = index"
+              class="day-btn"
+              :class="{ 'active': currentDay === index }"
+            >
+              <div
+                class="text-[10px] uppercase opacity-80"
+                x-text="d.date"
+              ></div>
+              <div class="font-bold text-sm" x-text="d.day"></div>
+            </button>
+          </template>
+        </div>
+
+        <div class="p-4">
+          <div class="bg-white rounded shadow p-5 mb-6">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <h1 class="text-2xl font-black" x-text="today.title"></h1>
+                <div
+                  class="text-sm text-primary font-bold flex items-center gap-2 mt-1"
+                >
+                  <i class="fa-solid fa-location-dot"></i>
+                  <span x-text="today.location"></span>
+                </div>
+              </div>
+              <div class="flex flex-col items-end">
+                <div class="text-xs text-muted font-mono">
+                  <i class="fa-solid fa-shoe-prints"></i>
+                  <span x-text="today.steps.toLocaleString()"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="timeline">
+              <template
+                x-for="(period, pIndex) in ['morning', 'afternoon', 'evening']"
+                :key="pIndex"
+              >
+                <div x-show="today[period] && today[period].length > 0">
+                  <h3
+                    class="text-xs font-bold text-muted uppercase tracking-widest mb-3 mt-4 border-b pb-1"
+                    x-text="period"
+                  ></h3>
+                  <template x-for="(item, idx) in today[period]" :key="idx">
+                    <div class="event-row">
+                      <div class="time-col" x-text="item.time"></div>
+                      <div class="dot-col">
+                        <div
+                          class="dot"
+                          :class="item.type === 'transit' ? 'transit' : (item.type === 'food' ? 'food' : '')"
+                        ></div>
+                      </div>
+                      <div
+                        class="card"
+                        :class="isCompleted(currentDay, period, idx) ? 'completed' : ''"
+                      >
+                        <div class="flex justify-between items-start">
+                          <div
+                            class="font-bold text-sm mb-1 leading-snug"
+                            x-html="item.text"
+                          ></div>
+                          <input
+                            type="checkbox"
+                            class="mission-check"
+                            @change="toggleTask(currentDay, period, idx)"
+                            :checked="isCompleted(currentDay, period, idx)"
+                          />
+                        </div>
+                        <div class="mt-2 flex flex-wrap gap-1">
+                          <span class="badge" x-text="item.meta"></span>
+                          <template x-if="item.cost > 0">
+                            <span
+                              class="badge cost"
+                              x-text="'¥' + item.cost.toLocaleString()"
+                            ></span>
+                          </template>
+                          <template x-if="item.mapQuery">
+                            <a
+                              :href="'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(item.mapQuery)"
+                              target="_blank"
+                              class="text-muted hover:text-primary ml-1"
+                            >
+                              <i class="fa-solid fa-map-location-dot"></i>
+                            </a>
+                          </template>
+                        </div>
+                        <template x-if="item.details">
+                          <div
+                            class="mt-3 pt-2 border-t border-dashed border-gray-200"
+                          >
+                            <div
+                              class="text-xs text-slate-600 bg-slate-50 p-2 rounded"
+                              x-html="item.details"
+                            ></div>
+                          </div>
+                        </template>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div x-show="view === 'map'" class="p-4 fade-enter">
+        <div
+          class="bg-white rounded shadow overflow-hidden h-[80vh] flex flex-col"
+        >
+          <div
+            class="p-4 border-b bg-slate-50 flex justify-between items-center"
+          >
+            <h2 class="font-bold">Mission Map</h2>
+            <button
+              @click="initMap()"
+              class="text-xs bg-white border px-2 py-1 rounded"
+            >
+              Refresh
+            </button>
+          </div>
+          <div id="map" class="flex-grow bg-slate-200 relative">
+            <div
+              x-show="!mapLoaded"
+              class="absolute inset-0 flex items-center justify-center text-muted"
+            >
+              Loading Satellites...
+            </div>
+          </div>
+          <div class="p-4 overflow-y-auto h-40 bg-white">
+            <template x-for="m in today.markers" :key="m.title">
+              <div
+                class="flex items-center gap-3 mb-3 pb-2 border-b last:border-0"
+              >
+                <div
+                  class="bg-primary text-white w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
+                  x-text="m.seq"
+                ></div>
+                <div class="flex-1">
+                  <div class="text-sm font-bold" x-text="m.title"></div>
+                  <div class="text-xs text-muted" x-text="m.type"></div>
+                </div>
+                <a
+                  :href="'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(m.query)"
+                  class="text-primary"
+                  ><i class="fa-solid fa-diamond-turn-right"></i
+                ></a>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <div x-show="view === 'budget'" class="p-4 fade-enter">
+        <div
+          class="bg-gradient-to-r from-indigo-600 to-purple-700 rounded-xl p-6 text-white shadow-lg mb-6"
+        >
+          <div class="opacity-80 text-xs uppercase tracking-wider">
+            Total Projected
+          </div>
+          <div
+            class="text-4xl font-black mt-1"
+            x-text="'¥' + totalBudget.toLocaleString()"
+          ></div>
+          <div class="mt-4 text-sm opacity-90">Includes Hotel (¥110,000)</div>
+        </div>
+
+        <h3 class="font-bold text-lg mb-4">Breakdown</h3>
+        <div class="space-y-4">
+          <template x-for="cat in budgetCats" :key="cat.label">
+            <div class="bg-white p-4 rounded shadow">
+              <div class="flex justify-between items-center mb-2">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-8 h-8 rounded bg-gray-100 flex items-center justify-center text-lg"
+                    x-text="cat.icon"
+                  ></div>
+                  <span class="font-bold text-sm" x-text="cat.label"></span>
+                </div>
+                <span
+                  class="font-mono text-sm"
+                  x-text="'¥' + cat.total.toLocaleString()"
+                ></span>
+              </div>
+              <div class="budget-bar">
+                <div
+                  class="budget-fill"
+                  :style="'width: ' + cat.pct + '%'"
+                  :class="cat.color"
+                ></div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <div x-show="view === 'guide'" class="p-4 fade-enter pb-20">
+        <h2 class="text-2xl font-black mb-4">Survival Manual</h2>
+        <div class="space-y-4">
+          <div
+            class="bg-white rounded shadow overflow-hidden border-l-4 border-red-500"
+          >
+            <div
+              class="p-3 bg-red-50 font-bold text-red-700 flex items-center gap-2"
+            >
+              <i class="fa-solid fa-kit-medical"></i> Emergency
+            </div>
+            <div class="p-4 text-sm space-y-2">
+              <div class="flex justify-between border-b pb-2">
+                <span>Police</span><b>110</b>
+              </div>
+              <div class="flex justify-between border-b pb-2">
+                <span>Ambulance</span><b>119</b>
+              </div>
+              <div class="flex justify-between">
+                <span>Embassy (US)</span><b>03-3224-5000</b>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="bg-white rounded shadow overflow-hidden border-l-4 border-indigo-500"
+          >
+            <div
+              class="p-3 bg-indigo-50 font-bold text-indigo-700 flex items-center gap-2"
+            >
+              <i class="fa-solid fa-comment-dots"></i> Essential Phrases
+            </div>
+            <div class="p-4 text-sm space-y-3">
+              <div class="flex justify-between">
+                <span>Sumimasen</span><span class="text-muted">Excuse me</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Toire wa doko?</span
+                ><span class="text-muted">Where is toilet?</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Kore o kudasai</span
+                ><span class="text-muted">This please</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Kaikei onegaishimasu</span
+                ><span class="text-muted">Check please</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <button
+        class="nav-item"
+        :class="view === 'plan' ? 'active' : ''"
+        @click="view = 'plan'"
+      >
+        <i class="fa-solid fa-calendar-day"></i> Plan
+      </button>
+      <button
+        class="nav-item"
+        :class="view === 'map' ? 'active' : ''"
+        @click="loadMapLibrary()"
+      >
+        <i class="fa-solid fa-map"></i> Map
+      </button>
+      <button
+        class="nav-item"
+        :class="view === 'bookings' ? 'active' : ''"
+        @click="view = 'bookings'"
+      >
+        <i class="fa-solid fa-ticket"></i> Book
+      </button>
+      <button
+        class="nav-item"
+        :class="view === 'budget' ? 'active' : ''"
+        @click="view = 'budget'"
+      >
+        <i class="fa-solid fa-wallet"></i> Costs
+      </button>
+      <button
+        class="nav-item"
+        :class="view === 'guide' ? 'active' : ''"
+        @click="view = 'guide'"
+      >
+        <i class="fa-solid fa-book"></i> Guide
+      </button>
+    </nav>
+
+    <script>
+      // --- DATA STORE (Minified Concept) ---
+      const rawData = [
+        {
+          day: "Day 1",
+          date: "Sept 10",
+          title: "Land & Ramen",
+          location: "Ueno",
+          steps: 8000,
+          markers: [
+            {
+              lat: 35.7138,
+              lng: 139.7773,
+              title: "Ueno Stn",
+              type: "transit",
+              seq: 1,
+            },
+            {
+              lat: 35.7118,
+              lng: 139.7748,
+              title: "Ramen",
+              type: "food",
+              seq: 2,
+            },
+          ],
+          morning: [
+            {
+              time: "Transit",
+              text: "Flight to Tokyo",
+              type: "transit",
+              cost: 0,
+            },
+          ],
+          afternoon: [
+            {
+              time: "16:00",
+              text: "Skyliner Ticket",
+              type: "transit",
+              cost: 2580,
+            },
+            { time: "17:15", text: "Check In", type: "logistics", cost: 0 },
+          ],
+          evening: [
+            {
+              time: "19:45",
+              text: "Menya Musashi Ramen",
+              type: "food",
+              cost: 1500,
+              details: "Order Tsukemen (Dipping Noodles).",
+            },
+            {
+              time: "21:00",
+              text: "Konbini Breakfast Run",
+              type: "food",
+              cost: 1500,
+            },
+          ],
+        },
+        {
+          day: "Day 2",
+          date: "Sept 11",
+          title: "Ghibli & Anime",
+          location: "Mitaka",
+          steps: 18000,
+          markers: [
+            {
+              lat: 35.6963,
+              lng: 139.5704,
+              title: "Ghibli Museum",
+              type: "sight",
+              seq: 1,
+            },
+            {
+              lat: 35.707,
+              lng: 139.665,
+              title: "Nakano Broadway",
+              type: "shop",
+              seq: 2,
+            },
+          ],
+          morning: [
+            {
+              time: "08:30",
+              text: "Train to Mitaka",
+              type: "transit",
+              cost: 410,
+            },
+            { time: "10:00", text: "Ghibli Museum", type: "sight", cost: 1000 },
+          ],
+          afternoon: [
+            {
+              time: "13:30",
+              text: "Lunch: Tonkatsu",
+              type: "food",
+              cost: 2000,
+            },
+            { time: "14:30", text: "Nakano Broadway", type: "shop", cost: 0 },
+          ],
+          evening: [
+            {
+              time: "17:00",
+              text: "Dinner: Gyukatsu Motomura",
+              type: "food",
+              cost: 2600,
+              details: "Arrive by 16:40 to beat queue.",
+            },
+          ],
+        },
+        {
+          day: "Day 3",
+          date: "Sept 12",
+          title: "TeamLab & Odaiba",
+          location: "Toyosu",
+          steps: 16000,
+          markers: [
+            {
+              lat: 35.6475,
+              lng: 139.7957,
+              title: "TeamLab",
+              type: "sight",
+              seq: 1,
+            },
+          ],
+          morning: [
+            {
+              time: "09:15",
+              text: "TeamLab Planets",
+              type: "sight",
+              cost: 3800,
+              details: "Wear shorts. Water is knee deep.",
+            },
+          ],
+          afternoon: [
+            { time: "11:30", text: "Sushi Lunch", type: "food", cost: 4500 },
+            {
+              time: "13:00",
+              text: "Yurikamome Line (Front Car)",
+              type: "transit",
+              cost: 330,
+            },
+          ],
+          evening: [
+            { time: "18:30", text: "Izakaya Dinner", type: "food", cost: 6000 },
+          ],
+        },
+        {
+          day: "Day 4",
+          date: "Sept 13",
+          title: "Shibuya & Sky",
+          location: "Shibuya",
+          steps: 20000,
+          markers: [
+            {
+              lat: 35.6585,
+              lng: 139.7013,
+              title: "Shibuya Sky",
+              type: "sight",
+              seq: 1,
+            },
+          ],
+          morning: [
+            { time: "10:00", text: "Meiji Shrine", type: "sight", cost: 0 },
+          ],
+          afternoon: [
+            {
+              time: "13:00",
+              text: "Chiikawa Ramen",
+              type: "food",
+              cost: 2500,
+              details: "Needs LivePocket reservation!",
+            },
+            {
+              time: "16:30",
+              text: "Shibuya Sky Sunset",
+              type: "sight",
+              cost: 2500,
+            },
+          ],
+          evening: [
+            { time: "19:00", text: "Yakiniku Feast", type: "food", cost: 7000 },
+          ],
+        },
+        {
+          day: "Day 5",
+          date: "Sept 14",
+          title: "Kamakura",
+          location: "Kamakura",
+          steps: 18000,
+          markers: [
+            {
+              lat: 35.3168,
+              lng: 139.5357,
+              title: "Buddha",
+              type: "sight",
+              seq: 1,
+            },
+          ],
+          morning: [
+            {
+              time: "08:45",
+              text: "Green Car to Kamakura",
+              type: "transit",
+              cost: 1950,
+              details: "Tap Suica on ceiling reader above seat.",
+            },
+            { time: "10:30", text: "Great Buddha", type: "sight", cost: 300 },
+          ],
+          afternoon: [
+            {
+              time: "12:30",
+              text: "Komachi-dori Street Food",
+              type: "food",
+              cost: 2500,
+            },
+            { time: "17:30", text: "Return Train", type: "transit", cost: 950 },
+          ],
+          evening: [
+            { time: "19:00", text: "Seafood BBQ", type: "food", cost: 3000 },
+          ],
+        },
+      ];
+
+      function missionControl() {
+        return {
+          view: "plan",
+          data: rawData,
+          currentDay: 0,
+          completedState: JSON.parse(
+            localStorage.getItem("jp_mission_checks") || "{}"
+          ),
+          mapLoaded: false,
+          mapInstance: null,
+          hotelCost: 110000,
+
+          initApp() {
+            this.$watch("completedState", (val) => {
+              localStorage.setItem("jp_mission_checks", JSON.stringify(val));
+            });
+
+            if ("serviceWorker" in navigator) {
+              navigator.serviceWorker
+                .register("sw.js")
+                .catch((err) => console.log(err));
+            }
+          },
+
+          get today() {
+            return this.data[this.currentDay];
+          },
+
+          get progress() {
+            let total = 0;
+            let checked = 0;
+            this.data.forEach((day, dIdx) => {
+              ["morning", "afternoon", "evening"].forEach((p) => {
+                if (day[p]) {
+                  day[p].forEach((_, iIdx) => {
+                    total++;
+                    if (this.isCompleted(dIdx, p, iIdx)) checked++;
+                  });
+                }
+              });
+            });
+            return total === 0 ? 0 : Math.round((checked / total) * 100);
+          },
+
+          get totalBudget() {
+            let sum = this.hotelCost;
+            this.data.forEach((d) => {
+              ["morning", "afternoon", "evening"].forEach((p) => {
+                if (d[p]) d[p].forEach((item) => (sum += item.cost || 0));
+              });
+            });
+            return sum;
+          },
+
+          get budgetCats() {
+            const cats = {
+              food: {
+                label: "Food",
+                total: 0,
+                icon: "🍜",
+                color: "bg-orange-500",
+              },
+              transit: {
+                label: "Transit",
+                total: 0,
+                icon: "🚄",
+                color: "bg-blue-500",
+              },
+              sight: {
+                label: "Activity",
+                total: 0,
+                icon: "ticket",
+                color: "bg-green-500",
+              },
+              hotel: {
+                label: "Hotel",
+                total: this.hotelCost,
+                icon: "🏨",
+                color: "bg-purple-500",
+              },
+            };
+
+            this.data.forEach((d) => {
+              ["morning", "afternoon", "evening"].forEach((p) => {
+                if (d[p])
+                  d[p].forEach((item) => {
+                    let c = "sight";
+                    if (item.type === "food") c = "food";
+                    if (item.type === "transit") c = "transit";
+                    if (item.cost) cats[c].total += item.cost;
+                  });
+              });
+            });
+
+            const max = this.totalBudget;
+            return Object.values(cats).map((c) => ({
+              ...c,
+              pct: (c.total / max) * 100 * 3,
+            }));
+          },
+
+          isCompleted(d, p, i) {
+            const key = `${d}-${p}-${i}`;
+            return !!this.completedState[key];
+          },
+
+          toggleTask(d, p, i) {
+            const key = `${d}-${p}-${i}`;
+            if (this.completedState[key]) delete this.completedState[key];
+            else this.completedState[key] = true;
+            this.completedState = { ...this.completedState };
+          },
+
+          loadMapLibrary() {
+            this.view = "map";
+            if (this.mapLoaded) {
+              setTimeout(() => this.updateMap(), 100);
+              return;
+            }
+
+            const link = document.createElement("link");
+            link.rel = "stylesheet";
+            link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+            document.head.appendChild(link);
+
+            const script = document.createElement("script");
+            script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+            script.onload = () => {
+              this.mapLoaded = true;
+              this.initMap();
+            };
+            document.body.appendChild(script);
+          },
+
+          initMap() {
+            if (!this.mapLoaded || !window.L) return;
+
+            if (!this.mapInstance) {
+              this.mapInstance = L.map("map").setView([35.6895, 139.6917], 12);
+              L.tileLayer(
+                "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+                {
+                  attribution: "OSM",
+                }
+              ).addTo(this.mapInstance);
+            }
+            this.updateMap();
+          },
+
+          updateMap() {
+            if (!this.mapInstance) return;
+
+            this.mapInstance.eachLayer((layer) => {
+              if (layer instanceof L.Marker)
+                this.mapInstance.removeLayer(layer);
+            });
+
+            const markers = this.today.markers || [];
+            const bounds = [];
+
+            markers.forEach((m) => {
+              L.marker([m.lat, m.lng])
+                .addTo(this.mapInstance)
+                .bindPopup(m.title);
+              bounds.push([m.lat, m.lng]);
+            });
+
+            if (bounds.length > 0) {
+              this.mapInstance.fitBounds(bounds, { padding: [50, 50] });
+            }
+
+            setTimeout(() => this.mapInstance.invalidateSize(), 200);
+          },
+        };
+      }
+    </script>
+  </body>
+</html>
